@@ -1,0 +1,50 @@
+# ========================
+# 开发环境配置 - 无需 Docker
+# ========================
+# 使用方式: mvn spring-boot:run -Dspring-boot.run.profiles=dev
+# 或在 VS Code 中使用 "Start Dev Backend (No Docker)" 任务
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:ly_grok_dev;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate.format_sql: true
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  # 开发环境关闭 Redis 相关功能
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+
+# 开发环境关闭限流（避免依赖 Redis）
+rate-limit:
+  enabled: false
+
+# 开发环境使用本地文件存储代替 MinIO
+tumor-insight:
+  storage:
+    type: local          # local 或 minio
+    local-path: ./uploads/dev
+
+  minio:
+    # 即使配置了也不会真正使用（因为 storage.type=local）
+    endpoint: http://localhost:9000
+
+logging:
+  level:
+    com.tumorinsight.ai: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
